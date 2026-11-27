@@ -60,6 +60,7 @@ begin
     Width := Video^.Scene^.Width;
     Height := Video^.Scene^.Height;
   end;
+  // 同じエフェクトの出力バッファがアップロード中に再利用されないようにする。
   FLock.Acquire;
   try
     Pixels := FRenderer.Render(Width, Height, Video^.Object_^.Time, Settings);
@@ -82,6 +83,7 @@ begin
   end;
 end;
 
+// 個々のエフェクトが所有する描画資源を作成し、破棄コールバックで回収する。
 function CreateSession(EffectID: Int64): Pointer; cdecl;
 begin
   Result := nil;

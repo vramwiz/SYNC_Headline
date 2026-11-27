@@ -23,6 +23,7 @@ type
     Zoom, Left, Top: Double;
     function X(Value: Double): Double;
     function Y(Value: Double): Double;
+    // 呼出側所有の連続した RGBA バッファを参照する。Row の座標は画面内のピクセル。
     function Row(StartX, RowY: Integer): PPIXEL_RGBA;
     procedure Span(RowY, StartX, EndX: Integer; Color: TPIXEL_RGBA);
     procedure Box(X1, Y1, X2, Y2: Double; Color: TPIXEL_RGBA);
@@ -30,9 +31,12 @@ type
     procedure Disc(CX, CY, Radius: Double; Color: TPIXEL_RGBA);
   end;
 
+// 0～255へ丸めた不透明色を生成する。Shade の Light は 256 が等倍。
 function SolidColor(R, G, B: Integer): TPIXEL_RGBA;
 function Shade(Color: TPIXEL_RGBA; Light, Offset: Integer): TPIXEL_RGBA;
+// 補間係数 Weight は 0 が A、256 が B。
 function BlendColor(A, B: TPIXEL_RGBA; Weight: Integer): TPIXEL_RGBA;
+// 乗算済みスプライトを変形して出力へ合成する。出力の RGBA は非乗算形式。
 procedure DrawHeadline(const Target: TRasterTarget; const Sprite: THeadlineSprite;
   const Pose: THeadlinePose; OpaqueBackground: Boolean);
 

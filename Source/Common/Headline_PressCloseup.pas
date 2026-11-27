@@ -9,6 +9,7 @@ interface
 uses AviUtl2FilterTypes, Headline_Raster, Headline_PressMotion;
 
 type
+  // 画面と同じ並びで表面を記録する。0 は固定部、上位ビットは紙と金属の識別。
   TCloseupMotionMap = TArray<Word>;
 
 // 静止画と、同じ寸法の回転・紙送り用マップを生成する。出力は呼出側所有。

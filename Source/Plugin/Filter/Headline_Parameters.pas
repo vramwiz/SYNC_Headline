@@ -83,6 +83,7 @@ begin
   if (Edit = nil) or (Obj = nil) or (Effect = nil) or
     not Assigned(Edit^.GetObjectItemValue) or not Assigned(Edit^.SetObjectItemValue) then Exit;
   try
+    // モーダル表示の前にホストから借りた文字列を複製する。確定時だけ対象オブジェクトへ保存する。
     EffectName := Effect;
     Saved := Edit^.GetObjectItemValue(Obj, PWideChar(EffectName), FONT_NAME_ITEM);
     if (Saved = nil) or (Saved^ = #0) then Original := DEFAULT_HEADLINE_FONT

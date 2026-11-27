@@ -6,6 +6,7 @@
 
 interface
 
+// Typeface は現在のフォント名を受け取り、確定時のみ選択結果に更新する。
 function SelectHeadlineFont(var Typeface: string): Boolean;
 
 implementation

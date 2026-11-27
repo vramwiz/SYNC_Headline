@@ -20,6 +20,7 @@ type
       Sprite: THeadlineSprite;
     end;
   private
+    // エフェクトごとに所有し、同じメモと文字設定の間だけ見出しの画像を再利用する。
     FPress: TPrintingPress;
     FOutput: THeadlinePixels;
     FMemo: string;
@@ -35,7 +36,7 @@ type
     function GetSprite(Line: Integer): THeadlineSprite;
   public
     destructor Destroy; override;
-    // RGBA バッファは借用。次回の Render またはこのインスタンスの破棄まで有効。
+    // Width/Height は出力寸法も返す。RGBA は次の Render または破棄まで借用できる。
     function Render(var Width, Height: Integer; Seconds: Double;
       const Settings: THeadlineSettings): THeadlinePixels;
   end;

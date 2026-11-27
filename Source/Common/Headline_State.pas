@@ -50,6 +50,7 @@ function SplitHeadlines(const Memo: string): TStringDynArray;
 // オブジェクト内時刻（秒）から、描画する1行とその変形を返す。
 function EvaluateHeadline(const Timing: THeadlineTiming; Count: Integer;
   Seconds: Double): THeadlinePose;
+// SDK の数値を範囲内に収め、NaN と無限大は初期値に戻す。
 function SafeValue(Value, DefaultValue, Minimum, Maximum: Double): Double;
 
 implementation
@@ -95,6 +96,7 @@ end;
 function EvaluateHeadline(const Timing: THeadlineTiming; Count: Integer;
   Seconds: Double): THeadlinePose;
 const
+  // 0.01秒単位の値を加算した際の誤差で、切り替えが1フレームずれるのを防ぐ。
   BOUNDARY = 1E-9;
 var
   Cycle, Elapsed, EnterTime, ExitTime, Local, P, E: Double;

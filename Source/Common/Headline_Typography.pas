@@ -23,6 +23,7 @@ uses System.SysUtils, System.Types, System.Math, Winapi.Windows, AviUtl2FilterTy
 
 const
   MAX_TEXT_CHUNK = 2048;
+  // GDI の横書き字形を使い、縦組みで回す字形と字面を移動する句読点を分ける。
   VERTICAL_ROTATE = 'ー―—‐–－〜～…‥「」『』【】〔〕（）［］｛｝〈〉《》〖〗〘〙〚〛()[]{}<>｢｣';
   VERTICAL_PUNCTUATION = '、。，．､｡';
 

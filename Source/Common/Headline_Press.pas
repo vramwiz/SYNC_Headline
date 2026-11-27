@@ -12,6 +12,7 @@ uses Winapi.Windows, AviUtl2FilterTypes, Headline_Raster, Headline_State,
 type
   TPrintingPress = class
   private
+    // FBase は構図・寸法・色が一致する間有効。FNewsprint は全景と接写で共有する。
     FBase, FNewsprint: THeadlinePixels;
     FCloseupMotion: TCloseupMotionMap;
     FRoller: TRollerPattern;
