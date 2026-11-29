@@ -108,7 +108,7 @@ begin
   if not Registered then
   begin
     SetupPluginTable(FILTER_FLAG_VIDEO or FILTER_FLAG_INPUT or FILTER_FLAG_USERDATA,
-      'ヘッドライン演出', 'SYNC', 'ヘッドライン演出 / SYNC_Headline v1.0.0', ProcVideo, nil);
+      'ヘッドライン演出', 'SYNC', 'ヘッドライン演出 / SYNC_Headline v1.0.1', ProcVideo, nil);
     RegisterHeadlineParameters;
     GetPluginTable^.Func_Create := CreateSession;
     GetPluginTable^.Func_Destroy := DestroySession;

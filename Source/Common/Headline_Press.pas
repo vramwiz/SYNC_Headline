@@ -2,7 +2,7 @@
 
 // Copyright (c) 2026 VRAMの魔術師
 // SPDX-License-Identifier: GPL-3.0-only
-// 輪転機を台形の紙走路と円筒の陰影で描く。背景と生成した紙面画像を所有する。
+// 輪転機の構図ごとに背景を生成し、紙走路とローラーの回転を描く。
 
 interface
 
@@ -12,14 +12,13 @@ uses Winapi.Windows, AviUtl2FilterTypes, Headline_Raster, Headline_State,
 type
   TPrintingPress = class
   private
-    // FBase は構図・寸法・色が一致する間有効。FNewsprint は全景と接写で共有する。
+    // FBase は構図・寸法・色が一致する間有効。FNewsprint は全構図で共有する。
     FBase, FNewsprint: THeadlinePixels;
     FCloseupMotion: TCloseupMotionMap;
     FRoller: TRollerPattern;
     FView: TPrintingPressView;
     FWidth, FHeight: Integer;
     FColor: COLORREF;
-    procedure BuildBase(const Target: TRasterTarget; Color: TPIXEL_RGBA);
     procedure BuildNewsprint;
     procedure DrawPaper(const Target: TRasterTarget; Y0, Y1, Left0, Left1,
       Right0, Right1, Sheets: Double; PaperShift, Light0, Light1: Integer);
@@ -36,17 +35,13 @@ implementation
 
 uses System.Math, System.Types, System.SysUtils;
 
-procedure TPrintingPress.BuildBase(const Target: TRasterTarget; Color: TPIXEL_RGBA);
+procedure DrawBackdrop(const Canvas: TRasterTarget);
 var
-  Canvas: TRasterTarget;
   Dest: PPIXEL_RGBA;
   XS: TArray<Double>;
   X, Y, Light, Grain: Integer;
   PY, Falloff: Double;
 begin
-  SetLength(FBase, Target.Width * Target.Height);
-  Canvas := Target;
-  Canvas.Pixels := @FBase[0];
   SetLength(XS, Canvas.Width);
   for X := 0 to Canvas.Width - 1 do
     XS[X] := Sqr(((X - Canvas.Left) / Canvas.Zoom - 480) / 550);
@@ -63,7 +58,10 @@ begin
       Inc(Dest);
     end;
   end;
+end;
 
+procedure DrawWideBase(const Canvas: TRasterTarget; Color: TPIXEL_RGBA);
+begin
   // 奥に向かって狭まる壁と、下部の台。
   Canvas.Quad(PointF(0, 0), PointF(63, 0), PointF(260, 158), PointF(0, 158), SolidColor(17, 21, 26));
   Canvas.Quad(PointF(897, 0), PointF(960, 0), PointF(960, 155), PointF(700, 155), SolidColor(19, 24, 29));
@@ -82,6 +80,92 @@ begin
   begin
     Canvas.Box(33, 442 + I*6, 144, 445 + I*6, Shade(Color, 72, 3));
     Canvas.Box(817, 442 + I*6, 927, 445 + I*6, Shade(Color, 80, 3));
+  end;
+end;
+
+procedure DrawOverheadBase(const Canvas: TRasterTarget; Color: TPIXEL_RGBA);
+var
+  Rail, RailEdge, Recess: TPIXEL_RGBA;
+  X, Y: Integer;
+begin
+  Rail := Shade(Color, 182, 15);
+  RailEdge := Shade(Color, 229, 31);
+  Recess := SolidColor(15, 19, 23);
+  // 真上から見える台座、紙の両脇のガイド、ローラーの取付部。
+  Canvas.Box(150, -12, 810, 552, SolidColor(9, 13, 17));
+  Canvas.Box(169, -12, 791, 552, Shade(Color, 125, 9));
+  Canvas.Box(183, -12, 777, 552, Rail);
+  Canvas.Box(241, -12, 719, 552, Recess);
+  for var Side := 0 to 1 do
+  begin
+    X := 248 + Side*464;
+    Canvas.Box(X-29, -12, X+29, 552, Shade(Color, 113, 10));
+    Canvas.Box(X-25, -12, X+25, 552, Rail);
+    Canvas.Box(X-21, -12, X-17, 552, RailEdge);
+    Canvas.Box(X+19, -12, X+22, 552, Recess);
+    for var I := 0 to 8 do
+    begin
+      Y := 23+I*61;
+      Canvas.Disc(X, Y, 6, Recess);
+      Canvas.Disc(X-1, Y-1, 4, RailEdge);
+      Canvas.Box(X-4, Y-1, X+3, Y+1, Rail);
+    end;
+    for var I := 0 to 1 do
+    begin
+      Y := 139+I*232;
+      Canvas.Box(X-32, Y-28, X+32, Y+28, Recess);
+      Canvas.Box(X-29, Y-25, X+29, Y+25, Rail);
+      Canvas.Box(X-27, Y-24, X+27, Y-21, RailEdge);
+      Canvas.Box(X-17, Y-11, X+17, Y+11, SolidColor(38, 47, 53));
+    end;
+  end;
+  for var I := 0 to 6 do
+  begin
+    Y := 208+I*10;
+    Canvas.Box(188, Y, 207, Y+4, Recess);
+    Canvas.Box(753, Y, 772, Y+4, Recess);
+  end;
+  Canvas.Box(752, 402, 774, 444, Recess);
+  Canvas.Disc(763, 415, 4, SolidColor(106, 153, 112));
+  Canvas.Disc(763, 430, 4, SolidColor(136, 98, 53));
+end;
+
+procedure DrawDeliveryBase(const Canvas: TRasterTarget; Color: TPIXEL_RGBA);
+var
+  Housing, Bevel, Recess, Tray: TPIXEL_RGBA;
+  X, Y: Integer;
+begin
+  Housing := Shade(Color, 144, 9);
+  Bevel := Shade(Color, 233, 24);
+  Recess := SolidColor(14, 18, 21);
+  Tray := Shade(Color, 111, 13);
+  // 紙が画面の右奥から左手前へ抜ける排紙口と、下から受ける傾斜台。
+  Canvas.Quad(PointF(320, 57), PointF(894, 57), PointF(938, 224), PointF(344, 245), Housing);
+  Canvas.Box(367, 73, 878, 92, Bevel);
+  Canvas.Box(352, 93, 894, 219, Recess);
+  Canvas.Box(359, 111, 888, 116, Shade(Color, 184, 12));
+  Canvas.Quad(PointF(385, 218), PointF(844, 218), PointF(790, 560), PointF(-126, 560), Recess);
+  Canvas.Quad(PointF(400, 225), PointF(829, 225), PointF(759, 552), PointF(-94, 552), Tray);
+  Canvas.Quad(PointF(400, 225), PointF(411, 230), PointF(-39, 553), PointF(-75, 553), Bevel);
+  Canvas.Quad(PointF(821, 227), PointF(834, 223), PointF(763, 550), PointF(734, 550), Bevel);
+  Canvas.Quad(PointF(319, 56), PointF(367, 73), PointF(373, 243), PointF(285, 225), Housing);
+  Canvas.Quad(PointF(319, 56), PointF(367, 73), PointF(367, 87), PointF(317, 71), Bevel);
+  Canvas.Quad(PointF(877, 73), PointF(894, 57), PointF(938, 224), PointF(878, 243), Housing);
+  Canvas.Quad(PointF(877, 73), PointF(894, 57), PointF(897, 69), PointF(877, 89), Bevel);
+  for var I := 0 to 4 do
+  begin
+    Y := 120+I*14;
+    Canvas.Box(308, Y, 347, Y+4, Recess);
+  end;
+  Canvas.Box(306, 197, 346, 215, Recess);
+  Canvas.Disc(317, 206, 4, SolidColor(193, 124, 56));
+  Canvas.Disc(334, 206, 4, SolidColor(105, 152, 111));
+  for var I := 0 to 2 do
+  begin
+    X := 903+I*5;
+    Y := 145+I*28;
+    Canvas.Disc(X, Y, 7, Recess);
+    Canvas.Disc(X-1, Y-1, 4, Bevel);
   end;
 end;
 
@@ -339,17 +423,20 @@ begin
   if (FWidth <> Target.Width) or (FHeight <> Target.Height) or (FColor <> Color) or
     (FView <> View) then
   begin
+    SetLength(FBase, Target.Width*Target.Height);
+    Canvas := Target;
+    Canvas.Pixels := @FBase[0];
     if View = pvCloseup then
-    begin
-      SetLength(FBase, Target.Width*Target.Height);
-      Canvas := Target;
-      Canvas.Pixels := @FBase[0];
-      BuildCloseup(Canvas, FrameColor, FCloseupMotion);
-    end
+      BuildCloseup(Canvas, FrameColor, FCloseupMotion)
     else
     begin
       FCloseupMotion := nil;
-      BuildBase(Target, FrameColor);
+      DrawBackdrop(Canvas);
+      case View of
+        pvWide: DrawWideBase(Canvas, FrameColor);
+        pvOverhead: DrawOverheadBase(Canvas, FrameColor);
+        pvDelivery: DrawDeliveryBase(Canvas, FrameColor);
+      end;
     end;
     FView := View;
     FWidth := Target.Width;
@@ -359,17 +446,31 @@ begin
   if FNewsprint = nil then BuildNewsprint;
   Move(FBase[0], Target.Pixels^, Length(FBase) * SizeOf(TPIXEL_RGBA));
   PressMotionAt(Seconds, PaperShift, RollerShift);
-  if View = pvCloseup then
-  begin
-    AnimateCloseup(Target, FCloseupMotion, FNewsprint, FRoller, PaperShift, RollerShift);
-    Exit;
+  case View of
+    pvWide:
+      begin
+        DrawPaper(Target, 79, 321, 306, 158, 654, 802, 2.3, PaperShift, 100, 176);
+        DrawRoller(Target, 230, 730, 114, 19, 57-RollerShift, 107);
+        DrawRoller(Target, 92, 868, 261, 27, RollerShift+170, 126);
+        DrawPaper(Target, 326, 556, 156, 35, 804, 925, 1.6, PaperShift, 164, 111);
+        DrawRoller(Target, 91, 870, 328, 29, RollerShift, 140);
+        DrawMounts(Target, FrameColor);
+      end;
+    pvCloseup:
+      AnimateCloseup(Target, FCloseupMotion, FNewsprint, FRoller, PaperShift, RollerShift);
+    pvOverhead:
+      begin
+        DrawPaper(Target, -278, 818, 277, 277, 683, 683, 7.5, PaperShift, 115, 125);
+        DrawRoller(Target, 257, 703, 139, 23, RollerShift+170, 145);
+        DrawRoller(Target, 257, 703, 371, 23, RollerShift, 150);
+      end;
+    pvDelivery:
+      begin
+        DrawRoller(Target, 390, 860, 144, 18, 57-RollerShift, 98);
+        DrawPaper(Target, 207, 552, 422, -28, 827, 721, 2.4, PaperShift, 135, 189);
+        DrawRoller(Target, 385, 866, 205, 34, RollerShift, 142);
+      end;
   end;
-  DrawPaper(Target, 79, 321, 306, 158, 654, 802, 2.3, PaperShift, 100, 176);
-  DrawRoller(Target, 230, 730, 114, 19, 57-RollerShift, 107);
-  DrawRoller(Target, 92, 868, 261, 27, RollerShift+170, 126);
-  DrawPaper(Target, 326, 556, 156, 35, 804, 925, 1.6, PaperShift, 164, 111);
-  DrawRoller(Target, 91, 870, 328, 29, RollerShift, 140);
-  DrawMounts(Target, FrameColor);
 end;
 
 end.

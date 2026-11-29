@@ -71,6 +71,16 @@
                                              "XXH3_128":  "ae8f22a3287be7f1a0e287ee1574dffa"
                                          }
                                      ]
+                        },
+                        {
+                            "version":  "v1.0.1",
+                            "release_date":  "2026-11-29",
+                            "file":  [
+                                         {
+                                             "path":  "{pluginsDir}/SYNC_Headline/SYNC_Headline.auf2",
+                                             "XXH3_128":  "5db42a63d5ff36ee12f25655bf349798"
+                                         }
+                                     ]
                         }
                     ]
     }

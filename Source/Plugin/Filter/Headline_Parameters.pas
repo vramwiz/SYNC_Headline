@@ -19,6 +19,8 @@ uses System.SysUtils, System.Math, Winapi.Windows, AviUtl2FilterTypes,
 
 const
   FONT_NAME_ITEM = 'フォント名';
+  PRESS_VIEW_NAMES: array[TPrintingPressView] of PWideChar = (
+    '全景', 'ローラー接写', '真上', '排紙側');
   STYLE_NAMES: array[THeadlineDecoration] of PWideChar = ('なし', '四角枠', '四角形の塗りつぶし');
   ENTER_NAMES: array[THeadlineMotion] of PWideChar = ('即時表示', 'フェードイン',
     '高速回転から急停止', '拡大しながら登場', '縮小しながら登場', 'スライドイン');
@@ -35,7 +37,8 @@ var
   FontButton: TFILTER_ITEM_BUTTON;
   HideFont: TFILTER_ITEM_HIDE_RULE;
   PressView, Direction, Decoration, Entrance, Leaving: TFILTER_ITEM_SELECT;
-  PressViewOptions, DirectionOptions: array[0..2] of TFILTER_ITEM_SELECT_ITEM;
+  PressViewOptions: array[0..Ord(High(TPrintingPressView))+1] of TFILTER_ITEM_SELECT_ITEM;
+  DirectionOptions: array[0..2] of TFILTER_ITEM_SELECT_ITEM;
   StyleOptions: array[0..3] of TFILTER_ITEM_SELECT_ITEM;
   EnterOptions, ExitOptions: array[0..6] of TFILTER_ITEM_SELECT_ITEM;
   FontSize, Spacing, StartTime, EnterTime, HoldTime, ExitTime: TFILTER_ITEM_TRACK;
@@ -51,7 +54,8 @@ begin
   Result.ShowPress := ShowPress.Value <> 0;
   Result.ShowHeadline := ShowHeadline.Value <> 0;
   Result.PressView := pvWide;
-  if PressView.Value = Ord(pvCloseup) then Result.PressView := pvCloseup;
+  if InRange(PressView.Value, Ord(Low(TPrintingPressView)), Ord(High(TPrintingPressView))) then
+    Result.PressView := TPrintingPressView(PressView.Value);
   Result.PressColor := ReadColor(PressColor);
   if MemoItem.Value <> nil then Result.Memo := MemoItem.Value;
   Result.Style.Typeface := DEFAULT_HEADLINE_FONT;
@@ -108,9 +112,11 @@ begin
 
   AddGroup(Press, '輪転機', 1);
   AddCheck(ShowPress, '輪転機を表示', 1);
-  PressViewOptions[Ord(pvWide)].Name := '全景';
-  PressViewOptions[Ord(pvCloseup)].Name := 'ローラー接写';
-  PressViewOptions[Ord(pvCloseup)].Value := Ord(pvCloseup);
+  for var View := Low(TPrintingPressView) to High(TPrintingPressView) do
+  begin
+    PressViewOptions[Ord(View)].Name := PRESS_VIEW_NAMES[View];
+    PressViewOptions[Ord(View)].Value := Ord(View);
+  end;
   AddSelect(PressView, '輪転機の種類', Ord(pvWide), @PressViewOptions[0]);
   AddColor(PressColor, 'フレーム色', 55, 49, 45);
   AddGroup(GroupEnds[1], '', 0);

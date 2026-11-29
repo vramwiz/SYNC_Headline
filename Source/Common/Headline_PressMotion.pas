@@ -2,7 +2,7 @@
 
 // Copyright (c) 2026 VRAMの魔術師
 // SPDX-License-Identifier: GPL-3.0-only
-// 全景と接写で共通の紙送り速度、回転位相、露光済みの表面模様を定義する。
+// 全構図で共通の紙送り速度、回転位相、露光済みの表面模様を定義する。
 
 interface
 

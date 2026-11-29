@@ -15,7 +15,8 @@ const
   DESIGN_HEIGHT = 1080;
 
 type
-  TPrintingPressView = (pvWide, pvCloseup);
+  // 選択値はプロジェクトに保存されるため、新しい構図は末尾に追加する。
+  TPrintingPressView = (pvWide, pvCloseup, pvOverhead, pvDelivery);
   THeadlineDecoration = (hdNone, hdFrame, hdFill);
   THeadlineMotion = (hmInstant, hmFade, hmSpin, hmGrow, hmShrink, hmSlide);
   THeadlineStyle = record

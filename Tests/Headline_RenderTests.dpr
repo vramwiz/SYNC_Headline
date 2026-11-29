@@ -187,7 +187,7 @@ begin
   EnterTime := Find('登場演出時間', 'track');
   HoldTime := Find('見出し静止時間', 'track');
   ExitTime := Find('退場演出時間', 'track');
-  CheckOptions(PressView, 2);
+  CheckOptions(PressView, 4);
   Check(PressView^.Value = 0, 'Wide press should remain the default');
   CheckOptions(Direction, 2);
   CheckOptions(Decoration, 3);
@@ -443,6 +443,65 @@ begin
   Check(Length(Render(0.7)) = 385*683, 'Portrait closeup');
 end;
 
+procedure VerifyNewPressViews;
+const
+  BackgroundImages: array[2..3] of string = ('15-press-overhead.png', '17-press-delivery.png');
+  HeadlineImages: array[2..3] of string = ('16-press-overhead-default.png', '18-press-delivery-default.png');
+var
+  Wide, Closeup, Previous, Current: TPixels;
+  Tint: PFILTER_ITEM_COLOR;
+  SavedBlue: Byte;
+begin
+  Scene.Width := 960;
+  Scene.Height := 540;
+  Headline^.Value := 0;
+  PressView^.Value := 0;
+  Wide := Render(1.0);
+  PressView^.Value := 1;
+  Closeup := Render(1.0);
+  Previous := Closeup;
+
+  Tint := Find('フレーム色', 'color');
+  SavedBlue := Tint^.B;
+  for var View := Low(BackgroundImages) to High(BackgroundImages) do
+  begin
+    PressView^.Value := View;
+    Current := Render(1.0);
+    Check(not Same(Wide, Current) and not Same(Previous, Current), 'New press view is a duplicate');
+    Check(AlphaSum(Current) = Int64(OutputWidth)*OutputHeight*255, 'New press view should be opaque');
+    SavePNG(Current, BackgroundImages[View]);
+    Render(1.13);
+    Check(Same(Current, Render(1.0)), 'New press view depends on seek direction');
+
+    Tint^.B := 170;
+    Check(not Same(Current, Render(1.0)), 'New press frame ignored the color');
+    Tint^.B := SavedBlue;
+    Check(Same(Current, Render(1.0)), 'New press color cache did not reset');
+
+    Headline^.Value := 1;
+    SavePNG(Render(1.0), HeadlineImages[View]);
+    Headline^.Value := 0;
+    Scene.Width := 385;
+    Scene.Height := 683;
+    Render(0.7);
+    Scene.Width := 3840;
+    Scene.Height := 2160;
+    Render(0.4);
+    Scene.Width := 960;
+    Scene.Height := 540;
+    Check(Same(Current, Render(1.0)), 'New press size cache did not reset');
+    Previous := Current;
+  end;
+
+  PressView^.Value := 1;
+  Check(Same(Closeup, Render(1.0)), 'Cannot return to closeup from a new view');
+  PressView^.Value := 0;
+  Check(Same(Wide, Render(1.0)), 'Cannot return to wide from a new view');
+  PressView^.Value := MaxInt;
+  Check(Same(Wide, Render(1.0)), 'Unknown press view should use the default');
+  PressView^.Value := 0;
+end;
+
 function HasLocalMotion(const A, B: TPixels; const Area: TRect): Boolean;
 var
   Changed, Index: Integer;
@@ -469,18 +528,30 @@ begin
   Scene.Height := 540;
   Press^.Value := 1;
   Headline^.Value := 0;
-  for var View := 0 to 1 do
+  for var View := 0 to 3 do
   begin
     PressView^.Value := View;
-    if View = 0 then
-    begin
-      Paper := Rect(360, 425, 600, 500);
-      Roller := Rect(240, 312, 710, 344);
-    end
-    else
-    begin
-      Paper := Rect(330, 145, 550, 197);
-      Roller := Rect(320, 294, 470, 337);
+    case View of
+      0:
+        begin
+          Paper := Rect(360, 425, 600, 500);
+          Roller := Rect(240, 312, 710, 344);
+        end;
+      1:
+        begin
+          Paper := Rect(330, 145, 550, 197);
+          Roller := Rect(320, 294, 470, 337);
+        end;
+      2:
+        begin
+          Paper := Rect(300, 186, 660, 331);
+          Roller := Rect(300, 354, 660, 390);
+        end;
+      3:
+        begin
+          Paper := Rect(350, 370, 680, 470);
+          Roller := Rect(420, 185, 820, 224);
+        end;
     end;
     for var Rate in FrameRates do
     begin
@@ -538,6 +609,7 @@ begin
       try
         VerifyRendering;
         VerifyCloseup;
+        VerifyNewPressViews;
         VerifyPressSpeed;
       finally
         Table^.Func_Destroy(1, Video.UserData);
