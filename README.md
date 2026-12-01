@@ -28,4 +28,4 @@ AviUtl2 を終了し、ZIP 内の **SYNC_Headline** フォルダーを AviUtl2 �
 
 ## ライセンス
 
-本体は GPL-3.0-only です。[LICENSE](LICENSE) · [サードパーティーライセンス](THIRD_PARTY_NOTICES.md)
+本体は GPL-3.0-only です。[LICENSE](LICENSE) · [共通基盤の由来](COMPONENT_NOTICES.md)

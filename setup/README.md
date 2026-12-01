@@ -8,6 +8,6 @@
 setup\make_release_zip.bat -ReleaseDirectory "D:\Release\SYNC_Headline" -XxhsumPath "D:\Tools\xxhsum.exe"
 ~~~
 
-ZIP 内の **SYNC_Headline** フォルダーに AUF2、ルート README、本体と SDK のライセンスを収録します。README の画像は GitHub 上の公開ファイルを参照します。カタログは同じフォルダーをインストールと削除の単位にします。
+ZIP 内の **SYNC_Headline** フォルダーに AUF2、ルート README、本体のライセンスと共通基盤の由来を収録します。README の画像は GitHub 上の公開ファイルを参照します。カタログは同じフォルダーをインストールと削除の単位にします。
 
 ZIP とカタログを同じ GitHub リリースに添付します。カタログの公開日には日本時間での公開日を設定します。
