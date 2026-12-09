@@ -158,6 +158,14 @@ type
   // 複数行のUnicode文字列。SDK上の配置はstring項目と同一。
   TFILTER_ITEM_TEXT = TFILTER_ITEM_STRING;
 
+  // AviUtl2 2.1.21: filter2.h の FILTER_ITEM_FONT。値はホスト所有の UTF-16 文字列。
+  PFILTER_ITEM_FONT = ^TFILTER_ITEM_FONT;
+  TFILTER_ITEM_FONT = record
+    ItemType: LPCWSTR;
+    Name: LPCWSTR;
+    Value: LPCWSTR;
+  end;
+
   // AviUtl2が現在値と範囲を管理する数値トラック項目。
   PFILTER_ITEM_TRACK = ^TFILTER_ITEM_TRACK;
   TFILTER_ITEM_TRACK = record

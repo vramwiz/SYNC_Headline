@@ -18,7 +18,6 @@ uses
   Headline_Press in 'Source\Common\Headline_Press.pas',
   Headline_Typography in 'Source\Common\Headline_Typography.pas',
   Headline_Renderer in 'Source\Common\Headline_Renderer.pas',
-  Headline_FontForm in 'Source\UI\Headline_FontForm.pas',
   Headline_Parameters in 'Source\Plugin\Filter\Headline_Parameters.pas',
   SYNC_Headline_MediaPlugin in 'Source\Plugin\Filter\SYNC_Headline_MediaPlugin.pas';
 

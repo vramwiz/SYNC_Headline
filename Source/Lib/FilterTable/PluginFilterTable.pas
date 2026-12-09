@@ -24,6 +24,7 @@ procedure AddButton(var Item: TFILTER_ITEM_BUTTON; Name: PWideChar;
   Callback: TFilterItemButtonCallback); overload;
 procedure AddButton(var Item: TFILTER_ITEM_BUTTON; Name: PWideChar;
   Callback: TFilterItemButtonCallback2); overload;
+procedure AddFont(var Item: TFILTER_ITEM_FONT; Name, Value: PWideChar);
 procedure AddText(var Item: TFILTER_ITEM_TEXT; Name, Value: PWideChar);
 procedure AddString(var Item: TFILTER_ITEM_STRING; Name, Value: PWideChar);
 procedure AddColor(var Item: TFILTER_ITEM_COLOR; Name: PWideChar;
@@ -116,6 +117,14 @@ begin
   Item.Name := Name;
   Item.Callback := nil;
   Item.Callback2 := Callback;
+  RegisterItem(@Item);
+end;
+
+procedure AddFont(var Item: TFILTER_ITEM_FONT; Name, Value: PWideChar);
+begin
+  Item.ItemType := 'font';
+  Item.Name := Name;
+  Item.Value := Value;
   RegisterItem(@Item);
 end;
 

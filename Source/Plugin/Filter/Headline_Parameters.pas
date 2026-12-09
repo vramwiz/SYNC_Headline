@@ -2,7 +2,7 @@
 
 // Copyright (c) 2026 VRAMの魔術師
 // SPDX-License-Identifier: GPL-3.0-only
-// AviUtl2 の標準項目を登録する。フォント名はオブジェクトの隠し文字列に保存する。
+// AviUtl2 の標準項目を登録する。旧フォント名は読み取り用に保持する。
 
 interface
 
@@ -14,8 +14,7 @@ procedure RegisterHeadlineParameters;
 
 implementation
 
-uses System.SysUtils, System.Math, Winapi.Windows, AviUtl2FilterTypes,
-  PluginFilterTable, Headline_FontForm;
+uses System.Math, Winapi.Windows, AviUtl2FilterTypes, PluginFilterTable;
 
 const
   FONT_NAME_ITEM = 'フォント名';
@@ -34,7 +33,7 @@ var
   Heads, Press, TypeStyle, Motion, Timing: TFILTER_ITEM_GROUP;
   GroupEnds: array[0..4] of TFILTER_ITEM_GROUP;
   FontName: TFILTER_ITEM_STRING;
-  FontButton: TFILTER_ITEM_BUTTON;
+  FontPicker: TFILTER_ITEM_FONT;
   HideFont: TFILTER_ITEM_HIDE_RULE;
   PressView, Direction, Decoration, Entrance, Leaving: TFILTER_ITEM_SELECT;
   PressViewOptions: array[0..Ord(High(TPrintingPressView))+1] of TFILTER_ITEM_SELECT_ITEM;
@@ -59,7 +58,10 @@ begin
   Result.PressColor := ReadColor(PressColor);
   if MemoItem.Value <> nil then Result.Memo := MemoItem.Value;
   Result.Style.Typeface := DEFAULT_HEADLINE_FONT;
-  if (FontName.Value <> nil) and (FontName.Value^ <> #0) then
+  // ホストの文字列ポインターは保持せず、描画設定へ名前だけコピーする。
+  if (FontPicker.Value <> nil) and (FontPicker.Value^ <> #0) then
+    Result.Style.Typeface := FontPicker.Value
+  else if (FontName.Value <> nil) and (FontName.Value^ <> #0) then
     Result.Style.Typeface := FontName.Value;
   Result.Style.Size := SafeValue(FontSize.Value, 136, 8, 640);
   Result.Style.Spacing := SafeValue(Spacing.Value, 1, 0, 96);
@@ -76,31 +78,6 @@ begin
     Ord(High(THeadlineMotion))));
   Result.Timing.ExitMotion := THeadlineMotion(EnsureRange(Leaving.Value, 0,
     Ord(High(THeadlineMotion))));
-end;
-
-procedure ChooseFont(Edit: PEDIT_SECTION; Obj: OBJECT_HANDLE; Effect, Item: PWideChar); cdecl;
-var
-  Typeface, Original, EffectName: string;
-  Saved: PAnsiChar;
-  Encoded: UTF8String;
-begin
-  if (Edit = nil) or (Obj = nil) or (Effect = nil) or
-    not Assigned(Edit^.GetObjectItemValue) or not Assigned(Edit^.SetObjectItemValue) then Exit;
-  try
-    // モーダル表示の前にホストから借りた文字列を複製する。確定時だけ対象オブジェクトへ保存する。
-    EffectName := Effect;
-    Saved := Edit^.GetObjectItemValue(Obj, PWideChar(EffectName), FONT_NAME_ITEM);
-    if (Saved = nil) or (Saved^ = #0) then Original := DEFAULT_HEADLINE_FONT
-    else Original := UTF8ToString(Saved);
-    Typeface := Original;
-    if not SelectHeadlineFont(Typeface) or (Typeface = Original) then Exit;
-    Encoded := UTF8String(Typeface);
-    if not Edit^.SetObjectItemValue(Obj, PWideChar(EffectName), FONT_NAME_ITEM, PAnsiChar(Encoded)) then
-      MessageBoxW(GetActiveWindow, '選択したフォントをオブジェクトに保存できませんでした。',
-        'ヘッドライン演出', MB_OK or MB_ICONWARNING);
-  except
-    on E: Exception do OutputDebugStringW(PWideChar('SYNC_Headline font: ' + E.Message));
-  end;
 end;
 
 procedure RegisterHeadlineParameters;
@@ -126,7 +103,8 @@ begin
   DirectionOptions[1].Name := '縦書き';
   DirectionOptions[1].Value := 1;
   AddSelect(Direction, '文字方向', 0, @DirectionOptions[0]);
-  AddButton(FontButton, 'フォント選択', ChooseFont);
+  // 空の初期値なら、旧プロジェクトの隠し文字列を上書きせず使用する。
+  AddFont(FontPicker, 'フォント', '');
   AddString(FontName, FONT_NAME_ITEM, DEFAULT_HEADLINE_FONT);
   AddAlwaysHideRule(HideFont, FONT_NAME_ITEM);
   AddTrack(FontSize, '文字サイズ', 136, 8, 640, 1);

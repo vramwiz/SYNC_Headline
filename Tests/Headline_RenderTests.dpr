@@ -33,7 +33,8 @@ var
   ImageDirectory: string;
   Press, Headline: PFILTER_ITEM_CHECK;
   Memo: ^TFILTER_ITEM_TEXT;
-  Fonts: PFILTER_ITEM_STRING;
+  LegacyFont: PFILTER_ITEM_STRING;
+  Fonts: PFILTER_ITEM_FONT;
   PressView, Direction, Decoration, Entrance, Leaving: PFILTER_ITEM_SELECT;
   StartTime, EnterTime, HoldTime, ExitTime: PFILTER_ITEM_TRACK;
 
@@ -175,9 +176,14 @@ begin
   PressView := Find('輪転機の種類', 'select');
   Headline := Find('見出しを表示', 'check');
   Memo := Find('見出し（1行につき1件）', 'text');
-  Fonts := Find('フォント名', 'string');
-  Check(Assigned(PFILTER_ITEM_BUTTON(Find('フォント選択', 'button'))^.Callback2),
-    'Font picker needs targeted edit callback');
+  for var Entry in PItems(Table^.Items)^ do
+  begin
+    if Entry = nil then Break;
+    Check(PItemHeader(Entry)^.Kind <> 'button', 'The legacy settings dialog button must not be registered');
+  end;
+  Fonts := Find('フォント', 'font');
+  Check(SizeOf(TFILTER_ITEM_FONT) = 3*SizeOf(Pointer), 'Unexpected font item ABI');
+  LegacyFont := Find('フォント名', 'string');
   Check(PHideRule(Find('フォント名', 'hiderule'))^.ConditionName = nil, 'Font storage must be hidden');
   Direction := Find('文字方向', 'select');
   Decoration := Find('装飾', 'select');
@@ -364,9 +370,15 @@ begin
     Check(Same(A, Render(1.0)), 'Missing font should fall back to default');
     Fonts^.Value := 'MS Mincho';
     Check(Same(B, Render(1.0)), 'Typeface respected after a cache refresh');
+    LegacyFont^.Value := 'Yu Gothic';
+    Check(Same(B, Render(1.0)), 'Native selection must override the legacy name');
+    Fonts^.Value := '';
+    LegacyFont^.Value := 'MS Mincho';
+    Check(Same(B, Render(1.0)), 'Unselected native font must preserve the legacy name');
   finally
     Table^.Func_Destroy(2, Video.UserData);
-    Fonts^.Value := 'Yu Gothic';
+    Fonts^.Value := '';
+    LegacyFont^.Value := 'Yu Gothic';
     Video.UserData := Session;
   end;
   Check(Same(A, Render(1.0)), 'Second session altered the first one');
@@ -590,7 +602,7 @@ begin
     @GetTable := GetProcAddress(Module, 'GetFilterPluginTable');
     Check(Assigned(Initialize) and Assigned(Uninitialize) and Assigned(Required) and
       Assigned(GetTable), 'Missing AVI API exports');
-    Check(Required() = 2011600, 'Unexpected minimum host version');
+    Check(Required() = 2012100, 'Unexpected minimum host version');
     Check(Initialize(Required()-1) = 0, 'Unsupported version was accepted');
     Check(Initialize(Required()) = 1, 'Cannot initialize plugin');
     try

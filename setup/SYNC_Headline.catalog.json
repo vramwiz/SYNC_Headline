@@ -1,87 +1,95 @@
 [
-    {
-        "id":  "VRAMWIZ.SYNC_Headline",
-        "name":  "ヘッドライン演出",
-        "type":  "フィルタプラグイン",
-        "summary":  "高速輪転機を背景に新聞の見出しを次々と表示",
-        "description":  "https://raw.githubusercontent.com/vramwiz/SYNC_Headline/refs/heads/main/README.md",
-        "author":  "VRAMの魔術師",
-        "repoURL":  "https://github.com/vramwiz/SYNC_Headline/",
-        "licenses":  [
-                         {
-                             "type":  "GPL-3.0",
-                             "isCustom":  false,
-                             "copyrights":  [
-                                                {
-                                                    "years":  "2026",
-                                                    "holder":  "VRAMの魔術師"
-                                                }
-                                            ],
-                             "licenseBody":  null
-                         }
-                     ],
-        "tags":  [
-                     "文字",
-                     "アニメーション"
-                 ],
-        "dependencies":  [
-
-                         ],
-        "images":  [
-                       {
-                           "thumbnail":  "https://raw.githubusercontent.com/vramwiz/SYNC_Headline/main/Sample/roller-closeup.png"
-                       }
-                   ],
-        "installer":  {
-                          "source":  {
-                                         "direct":  null,
-                                         "github":  {
-                                                        "owner":  "vramwiz",
-                                                        "repo":  "SYNC_Headline",
-                                                        "pattern":  "^SYNC_Headline\\.zip$"
-                                                    }
-                                     },
-                          "install":  [
-                                          {
-                                              "action":  "download"
-                                          },
-                                          {
-                                              "action":  "extract"
-                                          },
-                                          {
-                                              "action":  "copy",
-                                              "from":  "{tmp}/SYNC_Headline",
-                                              "to":  "{pluginsDir}/SYNC_Headline"
-                                          }
-                                      ],
-                          "uninstall":  [
-                                            {
-                                                "action":  "delete",
-                                                "path":  "{pluginsDir}/SYNC_Headline/"
-                                            }
-                                        ]
-                      },
-        "version":  [
-                        {
-                            "version":  "v1.0.0",
-                            "release_date":  "2026-11-27",
-                            "file":  [
-                                         {
-                                             "path":  "{pluginsDir}/SYNC_Headline/SYNC_Headline.auf2",
-                                             "XXH3_128":  "ae8f22a3287be7f1a0e287ee1574dffa"
-                                         }
-                                     ]
-                        },
-                        {
-                            "version":  "v1.0.1",
-                            "release_date":  "2026-11-29",
-                            "file":  [
-                                         {
-                                             "path":  "{pluginsDir}/SYNC_Headline/SYNC_Headline.auf2",
-                                             "XXH3_128":  "5db42a63d5ff36ee12f25655bf349798"
-                                         }
-                                     ]
-                        }
-                    ]
-    }
+  {
+    "id": "VRAMWIZ.SYNC_Headline",
+    "name": "ヘッドライン演出",
+    "type": "フィルタプラグイン",
+    "summary": "高速輪転機を背景に新聞の見出しを次々と表示",
+    "description": "https://raw.githubusercontent.com/vramwiz/SYNC_Headline/refs/heads/main/README.md",
+    "author": "VRAMの魔術師",
+    "repoURL": "https://github.com/vramwiz/SYNC_Headline/",
+    "licenses": [
+      {
+        "type": "GPL-3.0",
+        "isCustom": false,
+        "copyrights": [
+          {
+            "years": "2026",
+            "holder": "VRAMの魔術師"
+          }
+        ],
+        "licenseBody": null
+      }
+    ],
+    "tags": [
+      "文字",
+      "アニメーション"
+    ],
+    "dependencies": [],
+    "images": [
+      {
+        "thumbnail": "https://raw.githubusercontent.com/vramwiz/SYNC_Headline/main/Sample/roller-closeup.png"
+      }
+    ],
+    "installer": {
+      "source": {
+        "direct": null,
+        "github": {
+          "owner": "vramwiz",
+          "repo": "SYNC_Headline",
+          "pattern": "^SYNC_Headline\\.zip$"
+        }
+      },
+      "install": [
+        {
+          "action": "download"
+        },
+        {
+          "action": "extract"
+        },
+        {
+          "action": "copy",
+          "from": "{tmp}/SYNC_Headline",
+          "to": "{pluginsDir}/SYNC_Headline"
+        }
+      ],
+      "uninstall": [
+        {
+          "action": "delete",
+          "path": "{pluginsDir}/SYNC_Headline/"
+        }
+      ]
+    },
+    "version": [
+      {
+        "version": "v1.0.0",
+        "release_date": "2026-11-27",
+        "file": [
+          {
+            "path": "{pluginsDir}/SYNC_Headline/SYNC_Headline.auf2",
+            "XXH3_128": "ae8f22a3287be7f1a0e287ee1574dffa"
+          }
+        ]
+      },
+      {
+        "version": "v1.0.1",
+        "release_date": "2026-11-29",
+        "file": [
+          {
+            "path": "{pluginsDir}/SYNC_Headline/SYNC_Headline.auf2",
+            "XXH3_128": "5db42a63d5ff36ee12f25655bf349798"
+          }
+        ]
+      },
+      {
+        "version": "v1.0.2",
+        "release_date": "2026-12-09",
+        "file": [
+          {
+            "path": "{pluginsDir}/SYNC_Headline/SYNC_Headline.auf2",
+            "XXH3_128": "40c39c0e0e316d1333e9348212210dd1"
+          }
+        ]
+      }
+    ]
+  }
 ]

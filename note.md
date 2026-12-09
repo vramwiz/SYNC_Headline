@@ -1,5 +1,11 @@
 # SYNC_Headline 作業ノート
 
+## 標準フォント選択
+
+- AviUtl2 2.1.21 以降の `FILTER_ITEM_FONT` を「文字・装飾 → フォント」に登録する。旧フォント選択ボタンと専用フォームのソースは削除。新項目が空の場合は旧「フォント名」を読み、どちらも空なら游ゴシックを使う。
+- 既存の GDI 描画を維持する。Windows にインストール済みの書体で、選択による字形の変化・2オブジェクトでの独立性・保存して開き直した後の保持を確認する。AviUtl2 内だけに登録した書体は対象外。旧プロジェクトを試す場合はコピーを使う。
+- Win64 Debug / Release とも標準のプラグインフォルダーに自動配置する。AviUtl2 を閉じてビルドし、再起動して試す。以前のホストを自動起動しないよう、デバッガーホストの指定は外している。
+
 - プロジェクト名は `SYNC_Headline`、グループ名は `SYNC`、オブジェクト名は「ヘッドライン演出」。
 - SYNC_WeatherFX から Delphi のビルド設定・ビルドイベント、SDK 型とテーブル登録、ライセンスを引き継いだ。本番は `SYNC_Headline.dproj` / `SYNC_Headline.auf2`。
 - 登録は `VIDEO | INPUT | USERDATA`。生成した RGBA を標準描画へ渡して座標・拡大率・回転・透明度を適用する。
@@ -27,8 +33,8 @@ cmd /c 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && 
 - 出力先は Debug / Release 共通で `C:\ProgramData\aviutl2\Plugin\SYNC_Headline\`。DLL を `SYNC_Headline.auf2` へコピーし、成功後に DLL を削除する。Release では RSM も削除する。
 - イベントはコピー元の一行の `copy ... && del ...` を維持する。後続コマンドが `if` の条件内へ取り込まれる `&&if errorlevel ...` の連結へ戻さない。
 - DCU は `Win64\Debug\DCU` / `Win64\Release\DCU`。AUF2 の更新時刻・サイズと、DLL / Release RSM が残っていないことを確認する。
-- デバッガーホストは実際のコピー元 `.dproj` に合わせ、両構成とも `D:\aviutl2_v2.1.16\aviutl2.exe`。
-- ユニット追加時は `.dpr` の `in` と `.dproj` の `DCCReference` を両方更新する。現在の検索パスは `Source\Common`、`Source\Lib`、`Source\Lib\FilterTable`、`Source\Plugin\Filter`、`Source\UI`。
+- デバッガーホストは未指定。動作確認は AviUtl2 2.1.21 以降で行う。
+- ユニット追加時は `.dpr` の `in` と `.dproj` の `DCCReference` を両方更新する。現在の検索パスは `Source\Common`、`Source\Lib`、`Source\Lib\FilterTable`、`Source\Plugin\Filter`。
 - 開いている `.dpr` / `.dproj` を外部更新した場合は、IDE で開き直して参照を読み込む。古い内容で保存して追加ユニットの参照を失わないようにする。
 - MSBuild 成功と IDE の Code Insight・メッセージ表示は区別する。IDE 内のビルドを未確認なら、確認済みと報告しない。
 
